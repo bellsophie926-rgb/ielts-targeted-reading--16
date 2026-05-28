@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Volaria's IELTS 8.0+: Real Exam Simulator</title>
+    <style>
+        :root {
+            --primary-bg: #f4f7f6;
+            --main-dark: #1a252f;
+            --main-light: #ffffff;
+            --accent-blue: #2980b9;
+            --accent-red: #c0392b;
+            --accent-green: #27ae60;
+            --border-color: #dcdde1;
+        }
+        body { 
+            font-family: 'Times New Roman', Times, serif; /* 模擬真實考卷字體 */
+            background-color: var(--primary-bg); 
+            margin: 0; 
+            padding: 30px 15px; 
+            color: #333; 
+            line-height: 1.8;
+        }
+        .container { 
+            max-width: 950px; 
+            margin: 0 auto; 
+            background: var(--main-light); 
+            padding: 40px 50px; 
+            border-radius: 8px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08); 
+            border-top: 8px solid var(--main-dark);
+        }
+        h1 { 
+            color: var(--main-dark); 
+            text-align: center; 
+            font-family: 'Segoe UI', sans-serif;
+            border-bottom: 2px solid var(--border-color); 
+            padding-bottom: 20px; 
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+        .intro-box {
+            background: #e8f4f8;
+            padding: 20px;
+            border-left: 5px solid var(--accent-blue);
+            margin-bottom: 40px;
+            font-family: 'Segoe UI', sans-serif;
+            font-size: 16px;
+        }
+        .passage-wrapper {
+            margin-bottom: 60px;
+            border: 1px solid var(--border-color);
+            background: #fff;
+        }
+        .passage-header {
+            background: #f1f2f6;
+            padding: 15px 25px;
+            font-family: 'Segoe UI', sans-serif;
+            font-weight: bold;
+            font-size: 18px;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--main-dark);
+            display: flex;
+            justify-content: space-between;
+        }
+        .target-skill {
+            font-size: 14px;
+            background: var(--main-dark);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 4px;
+        }
+        .passage-text {
+            padding: 35px;
+            font-size: 16.5px;
+            text-align: justify;
+            border-bottom: 2px solid var(--border-color);
+            column-count: 1; /* 保持單欄閱讀以適應螢幕 */
+        }
+        .passage-text p {
+            margin-top: 0;
+            margin-bottom: 20px;
+            text-indent: 2em;
+        }
+        .questions-section {
+            padding: 35px;
+            background: #fafbfc;
+            font-family: 'Segoe UI', sans-serif;
+        }
+        .question-item {
+            margin-bottom: 35px;
+        }
+        .question-text {
+            font-weight: bold;
+            font-size: 17px;
+            margin-bottom: 15px;
+            color: var(--main-dark);
+        }
+        .options-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .option-btn {
+            padding: 15px 20px;
+            border: 1px solid #b2bec3;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: #fff;
+            font-size: 16px;
+        }
+        .option-btn:hover {
+            border-color: var(--accent-blue);
+            background: #f0f8ff;
+        }
+        .option-btn.correct {
+            border-color: var(--accent-green);
+            background: #eafaf1;
+            color: var(--accent-green);
+            font-weight: bold;
+        }
+        .option-btn.wrong {
+            border-color: var(--accent-red);
+            background: #fdedec;
+            color: var(--accent-red);
+        }
+        .option-btn.disabled {
+            pointer-events: none;
+        }
+        .explanation-box {
+            margin-top: 15px;
+            padding: 20px;
+            border-radius: 4px;
+            display: none;
+            font-size: 15px;
+            background: #fff;
+            border: 1px solid var(--border-color);
+            border-left: 5px solid #ccc;
+            line-height: 1.7;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📑 IELTS Reading: Passage 3 Mastery Simulator</h1>
+        <div class="intro-box">
+            <b>老師的挑戰書：</b><br>
+            Volaria，這 3 篇文章的長度、單字難度與句型複雜度，已經完全還原了真實考試中 Passage 3 的高壓環境。<br>
+            請特別小心：文章中會出現與選項<b>完全一樣的單字</b>，但邏輯可能被「否定詞」或「時間詞」悄悄反轉。遇到代名詞 (This, These, They)，務必回頭找到它的真面目！
+        </div>
+
+        <div id="test-content"></div>
+    </div>
+
+    <script>
+        const realExamData = [
+            {
+                title: "Passage 1: The Decipherment of the Rongorongo Script",
+                skill: "靶向目標：關鍵字掃瞄併發症 + 時間錯位",
+                text: "<p>For much of the 20th century, the prevailing consensus among cryptographers regarding the Rongorongo script of Easter Island was strictly dismissive. Early epigraphers hypothesized that the glyphs were merely proto-writing—mnemonic devices lacking a standardized phonetic correspondence. They argued that the intricate carvings of animals, plants, and geometric shapes functioned solely as visual cues for local chieftains to recite genealogical chants, rather than representing a structured linguistic system.</p><p>When prominent researcher Thomas Barthel extensively cataloged the symbols in the 1950s, many popular science journalists erroneously proclaimed that he had 'cracked the code,' asserting that the wooden tablets had finally been translated into a coherent narrative. In reality, Barthel’s monumental work, while identifying crucial structural patterns and repetitive sequences, explicitly refuted the notion that a complete translation was imminent. He emphasized instead that the corpus was far too fragmented and the linguistic isolation of the island too severe. It was not until the application of modern computational linguistics in the late 1990s that scholars began to cautiously identify true phonetic syllables, though a comprehensive and universally accepted lexicon remains elusive to this day.</p>",
+                questions: [
+                    {
+                        q: "Question 1: What did early epigraphers believe about the Rongorongo script?",
+                        options: [
+                            "A. It was a sophisticated phonetic language used by local chieftains.",
+                            "B. It possessed a highly standardized correspondence to spoken words.",
+                            "C. It served primarily as a memory aid rather than true writing."
+                        ],
+                        answer: 2,
+                        explanation: "✅ <b>正確！【破解：關鍵字陷阱】</b><br>文章說：<b>hypothesized that the glyphs were merely proto-writing—mnemonic devices lacking a standardized phonetic correspondence.</b><br>選項 C 的 <b>memory aid</b> 完美替換了 <b>mnemonic devices</b>。<br>🚨 <b>妳是不是差點選了 A 或 B？</b><br>如果妳用「掃瞄法」看到 phonetic, standardized, chieftains，就會掉進陷阱。文章明明說的是 <b>lacking</b> (缺乏) standardized phonetic correspondence，且是作為 <b>visual cues</b> (視覺提示/記憶輔助)，而不是 sophisticated phonetic language。"
+                    },
+                    {
+                        q: "Question 2: According to the passage, what was the true nature of Thomas Barthel's contribution?",
+                        options: [
+                            "A. He successfully translated the wooden tablets into a coherent narrative in the 1950s.",
+                            "B. He discovered underlying structures but denied that a full translation had been achieved.",
+                            "C. He proved that the linguistic isolation of the island made computational analysis impossible."
+                        ],
+                        answer: 1,
+                        explanation: "✅ <b>正確！【破解：時間錯位與否定干擾】</b><br>文章說：<b>Barthel’s monumental work, while identifying crucial structural patterns... explicitly refuted the notion that a complete translation was imminent.</b> (明確反駁了即將完成完整翻譯的想法)。<br>選項 B 完美對應：<b>discovered underlying structures</b> = identifying crucial structural patterns；<b>denied that a full translation had been achieved</b> = explicitly refuted the notion...<br>🚨 <b>如果妳選了 A：</b> 妳中了「主語偷換」的陷阱。宣稱已經翻譯出來的是 <b>journalists (記者)</b>，而且文章用了 <b>erroneously proclaimed</b> (錯誤地宣稱)。"
+                    }
+                ]
+            },
+            {
+                title: "Passage 2: Phytoremediation in Industrial Wastelands",
+                skill: "靶向目標：過度推論 (腦補) + 絕對詞陷阱",
+                text: "<p>The ecological rehabilitation of defunct industrial zones has long been hindered by the prohibitive costs and logistical nightmares of traditional soil excavation. In response, environmental engineers have increasingly turned to phytoremediation—a process utilizing 'hyperaccumulator' plants capable of absorbing toxic heavy metals from contaminated soil into their biomass. Sunflowers and Indian mustard, for instance, have demonstrated a remarkable proficiency for extracting lead and arsenic from the earth at former mining sites.</p><p>While phytoremediation is frequently heralded by eco-optimists and popular media as a panacea for global soil contamination, its practical application is fraught with inherent limitations. The process is exceptionally protracted, often requiring decades of repeated planting and harvesting cycles to achieve regulatory safety standards. Furthermore, these botanical interventions are geographically restricted; hyperaccumulators cannot survive in heavily polluted soils that lack basic nutrients or possess extreme pH levels. Consequently, leading environmental scientists caution against viewing phytoremediation as a standalone solution capable of eradicating all industrial toxins. Instead, it is most effectively deployed as a supplementary strategy, integrated with mechanical and chemical treatments to gradually diminish the ecological footprint of human industry.</p>",
+                questions: [
+                    {
+                        q: "Question 1: What is the primary limitation of using phytoremediation according to the text?",
+                        options: [
+                            "A. It completely destroys the basic nutrients required for plant survival.",
+                            "B. It is an extremely time-consuming process to reach safety standards.",
+                            "C. It transforms safe agricultural land into highly toxic industrial zones."
+                        ],
+                        answer: 1,
+                        explanation: "✅ <b>正確！【破解：意群轉換】</b><br>文章第二段提到限制：<b>The process is exceptionally protracted, often requiring decades... to achieve regulatory safety standards.</b><br>選項 B 將 <b>exceptionally protracted (異常漫長)</b> 替換成了 <b>an extremely time-consuming process</b>。<br>🚨 <b>如果妳選了 A：</b> 這是典型的「原詞干擾+邏輯反轉」。文章是說植物「無法生長在缺乏營養的污染土壤中」，而不是植物「破壞了營養」。"
+                    },
+                    {
+                        q: "Question 2: How do leading scientists view the role of phytoremediation?",
+                        options: [
+                            "A. They believe it will eventually replace all traditional mechanical and chemical treatments.",
+                            "B. They consider it the ultimate standalone panacea for eradicating heavy metals globally.",
+                            "C. They regard it as a complementary approach that should be used alongside other methods."
+                        ],
+                        answer: 2,
+                        explanation: "✅ <b>正確！【破解：絕對詞陷阱 (Replace all)】</b><br>文章最後說：<b>caution against viewing phytoremediation as a standalone solution... Instead, it is most effectively deployed as a supplementary strategy, integrated with mechanical and chemical treatments...</b><br>選項 C 的 <b>complementary approach</b> 對應 <b>supplementary strategy</b>；<b>used alongside other methods</b> 對應 <b>integrated with...</b>。<br>🚨 <b>如果妳選了 A 或 B：</b> 妳又犯了 P5 的老毛病！看到 replace all, ultimate, eradicating 這種「極端絕對詞」，在沒有明確 evidence 的情況下，99% 是錯誤的過度推論。文章明確警告「不要」將其視為萬靈丹 (caution against viewing... as a panacea)。"
+                    }
+                ]
+            },
+            {
+                title: "Passage 3: Neuroplasticity and Sensory Substitution",
+                skill: "靶向目標：代名詞斷鏈 + 學術長難句解析",
+                text: "<p>The traditional doctrine of neurobiology posited that the adult human brain was a physiologically static organ, its functional regions rigidly hardwired during critical periods of early childhood development. It was widely accepted that if the visual cortex—the area responsible for processing sight—was deprived of optical input due to blindness, it would simply atrophy and remain dormant. However, the advent of functional magnetic resonance imaging (fMRI) has dismantled this rigid localization theory, introducing the paradigm of neuroplasticity.</p><p>A groundbreaking experiment involving congenitally blind individuals using a sensory substitution device (SSD) provided undeniable proof. The SSD translated visual data captured by a camera into complex auditory soundscapes, allowing users to 'hear' the shapes and locations of objects. When researchers scanned the brains of these participants while they navigated an obstacle course using the SSD, the results were astonishing. The fMRI scans revealed robust activation not in the auditory cortex, as one might logically expect, but directly within the visual cortex. <b>This</b> indicated that the brain had actively repurposed its unused visual processing infrastructure to decode complex spatial information derived from sound. Ultimately, these compensatory mechanisms demonstrate that the brain's structural allocation is driven less by predetermined genetic blueprints and more by the pragmatic demands of sensory processing.</p>",
+                questions: [
+                    {
+                        q: "Question 1: What was the widely accepted belief in neurobiology before the invention of fMRI?",
+                        options: [
+                            "A. The adult brain constantly reorganizes its functional regions based on visual input.",
+                            "B. The visual cortex would remain permanently inactive if a person lost their sight.",
+                            "C. Sensory substitution devices could easily prevent the brain from atrophying."
+                        ],
+                        answer: 1,
+                        explanation: "✅ <b>正確！【破解：時間錯位與否定】</b><br>題目問的是 <b>before the invention of fMRI</b> (等同於第一段的 traditional doctrine)。<br>文章第一段說：<b>if the visual cortex... was deprived of optical input due to blindness, it would simply atrophy and remain dormant.</b><br>選項 B 將 <b>remain dormant (保持休眠/不活躍)</b> 替換成了 <b>remain permanently inactive</b>。<br>🚨 <b>如果妳選了 A：</b> 妳是用現在的「神經可塑性 (neuroplasticity)」理論去回答了過去的「傳統教條 (traditional doctrine)」。"
+                    },
+                    {
+                        q: "Question 2: According to the experiment results, how did the brains of the blind participants adapt to using the SSD?",
+                        options: [
+                            "A. They directed the complex auditory sounds solely to the auditory cortex for processing.",
+                            "B. They utilized the genetic blueprints of the auditory cortex to navigate obstacles.",
+                            "C. They redirected sound-based spatial information to be processed by the visual area."
+                        ],
+                        answer: 2,
+                        explanation: "✅ <b>正確！【破解：代名詞斷鏈與長句拆解】</b><br>這題的答案在第二段的代名詞 <b>This</b> 後面。<b>This indicated that the brain had actively repurposed its unused visual processing infrastructure to decode complex spatial information derived from sound.</b><br>選項 C：<b>redirected sound-based spatial information</b> (重定向基於聲音的空間信息) 對應 <b>repurposed... information derived from sound</b>；<b>processed by the visual area</b> 對應 <b>visual processing infrastructure</b>。<br>🚨 <b>如果妳選了 A：</b> 妳完全沒看懂那句有轉折的長句：<b>revealed robust activation NOT in the auditory cortex... BUT directly within the visual cortex.</b> (不在聽覺皮層，而在視覺皮層)。"
+                    }
+                ]
+            }
+        ];
+
+        const testContent = document.getElementById('test-content');
+
+        realExamData.forEach((passage, pIndex) => {
+            const pWrapper = document.createElement('div');
+            pWrapper.className = 'passage-wrapper';
+
+            const pHeader = document.createElement('div');
+            pHeader.className = 'passage-header';
+            pHeader.innerHTML = `<span>${passage.title}</span> <span class="target-skill">${passage.skill}</span>`;
+            
+            const pText = document.createElement('div');
+            pText.className = 'passage-text';
+            pText.innerHTML = passage.text;
+
+            const qSection = document.createElement('div');
+            qSection.className = 'questions-section';
+
+            passage.questions.forEach((qObj, qIndex) => {
+                const qItem = document.createElement('div');
+                qItem.className = 'question-item';
+
+                const qText = document.createElement('div');
+                qText.className = 'question-text';
+                qText.innerText = qObj.q;
+
+                const optionsGroup = document.createElement('div');
+                optionsGroup.className = 'options-group';
+
+                const expBox = document.createElement('div');
+                expBox.className = 'explanation-box';
+
+                qObj.options.forEach((optStr, optIndex) => {
+                    const optBtn = document.createElement('div');
+                    optBtn.className = 'option-btn';
+                    optBtn.innerText = optStr;
+
+                    optBtn.onclick = () => {
+                        // 鎖定所有選項
+                        Array.from(optionsGroup.children).forEach(child => {
+                            child.classList.remove('correct', 'wrong');
+                            child.classList.add('disabled');
+                        });
+
+                        expBox.style.display = 'block';
+
+                        if (optIndex === qObj.answer) {
+                            optBtn.classList.add('correct');
+                            expBox.style.borderLeftColor = "var(--accent-green)";
+                            expBox.innerHTML = qObj.explanation;
+                        } else {
+                            optBtn.classList.add('wrong');
+                            optionsGroup.children[qObj.answer].classList.add('correct');
+                            expBox.style.borderLeftColor = "var(--accent-red)";
+                            expBox.innerHTML = "❌ <b>警報：妳又踩中邏輯陷阱了！</b><br><br>" + qObj.explanation;
+                        }
+                    };
+                    optionsGroup.appendChild(optBtn);
+                });
+
+                qItem.appendChild(qText);
+                qItem.appendChild(optionsGroup);
+                qItem.appendChild(expBox);
+                qSection.appendChild(qItem);
+            });
+
+            pWrapper.appendChild(pHeader);
+            pWrapper.appendChild(pText);
+            pWrapper.appendChild(qSection);
+            testContent.appendChild(pWrapper);
+        });
+    </script>
+</body>
+</html>
